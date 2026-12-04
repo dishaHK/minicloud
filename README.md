@@ -1,11 +1,24 @@
 # MiniCloud
 
-![CI](https://github.com/YOUR_USERNAME/minicloud/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/dishaHK/minicloud/actions/workflows/ci.yml/badge.svg)
 
 A mini cloud platform inspired by Linode: a REST API to manage virtual machine records, per-server billing, and a web dashboard. Built with **FastAPI, PostgreSQL, SQLAlchemy, Docker and GitHub Actions**.
 
-![Dashboard](dashboard-screenshot.png)
-![API docs](docs-screenshot.png)
+## Screenshots
+
+![Login](docs_screenshots/01-login.png)
+
+| Overview | New server wizard |
+|---|---|
+| ![Overview](docs_screenshots/02-overview.png) | ![New server](docs_screenshots/03-new-server.png) |
+
+| Servers | Billing |
+|---|---|
+| ![Servers](docs_screenshots/04-servers.png) | ![Billing](docs_screenshots/05-billing.png) |
+
+| Activity timeline | Light mode |
+|---|---|
+| ![Activity](docs_screenshots/06-activity.png) | ![Light mode](docs_screenshots/07-light-mode.png) |
 
 ## Features
 
@@ -18,13 +31,15 @@ A mini cloud platform inspired by Linode: a REST API to manage virtual machine r
 ## Run it
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/minicloud.git
+git clone https://github.com/dishaHK/minicloud.git
 cd minicloud
 docker compose up --build
 ```
 
 - Dashboard: http://localhost:8000
 - API docs: http://localhost:8000/docs
+
+> These links work on your own computer after you start the app.
 
 ### Run tests locally
 
