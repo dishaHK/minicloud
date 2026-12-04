@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MiniCloud</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Midnight Aurora */
+        :root {
+            --bg: #050816;
+            --panel: #0b1226;
+            --panel2: #111a33;
+            --line: rgba(148, 190, 255, .14);
+            --text: #e6edff;
+            --muted: #8896b8;
+            --a: #2dd4bf;
+            --b: #8b5cf6;
+            --ok: #34d399;
+            --warn: #fbbf24;
+            --red: #fb7185;
+            --grad: linear-gradient(135deg, var(--a), var(--b));
+            --shadow: 0 14px 40px rgba(0, 0, 0, .45);
+            --r: 16px;
+            --mono: "JetBrains Mono", ui-monospace, Consolas, monospace
+        }
+
+        [data-theme=light] {
+            --bg: #f2f5fc;
+            --panel: #fff;
+            --panel2: #eef2fb;
+            --line: rgba(15, 23, 42, .12);
+            --text: #0b1226;
+            --muted: #58698a;
+            --a: #0d9488;
+            --b: #6d28d9;
+            --ok: #059669;
+            --warn: #d97706;
+            --red: #e11d48;
+            --shadow: 0 12px 32px rgba(15, 23, 42, .1)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            font-family: "Space Grotesk", system-ui, "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.5
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: -20%;
+            z-index: -2;
+            pointer-events: none;
+            background: radial-gradient(600px 400px at 15% 10%, color-mix(in srgb, var(--a) 22%, transparent), transparent),
+                radial-gradient(560px 420px at 90% 20%, color-mix(in srgb, var(--b) 24%, transparent), transparent),
+                radial-gradient(500px 360px at 50% 100%, color-mix(in srgb, var(--a) 12%, transparent), transparent);
+            animation: aurora 24s ease-in-out infinite alternate
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+            background-size: 56px 56px;
+            -webkit-mask-image: radial-gradient(ellipse at 50% 0, #000 10%, transparent 70%);
+            mask-image: radial-gradient(ellipse at 50% 0, #000 10%, transparent 70%)
+        }
+
+        @keyframes aurora {
+            to {
+                transform: translate(4%, 3%) scale(1.08)
+            }
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        h2 {
+            margin: 0 0 12px;
+            font-size: 16px;
+            font-weight: 600
+        }
+
+        h3 {
+            margin: 0 0 4px;
+            font-size: 17px;
+            font-weight: 600
+        }
+
+        h4 {
+            margin: 0 0 8px;
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .14em;
+            font-family: var(--mono);
+            font-weight: 600
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .small {
+            font-size: 12px
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px
+        }
+
+        .end {
+            justify-content: flex-end
+        }
+
+        .stack {
+            display: grid;
+            gap: 18px
+        }
+
+        .fadein {
+            animation: rise .5s cubic-bezier(.2, .8, .2, 1) both
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(12px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font: inherit;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 12px;
+            border: 0;
+            cursor: pointer;
+            background: var(--grad);
+            background-size: 180% 100%;
+            color: #04121a;
+            transition: transform .15s, box-shadow .2s, background-position .4s, opacity .15s
+        }
+
+        [data-theme=light] .btn {
+            color: #fff
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            background-position: 100% 0;
+            box-shadow: 0 10px 26px color-mix(in srgb, var(--a) 38%, transparent)
+        }
+
+        .btn:disabled {
+            opacity: .35;
+            cursor: not-allowed
+        }
+
+        .btn.ghost {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--line)
+        }
+
+        .btn.ghost:hover:not(:disabled) {
+            box-shadow: none;
+            border-color: var(--a);
+            color: var(--a)
+        }
+
+        .btn.danger {
+            background: var(--red);
+            color: #fff
+        }
+
+        .btn.sm {
+            padding: 6px 12px;
+            font-size: 13px
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: color-mix(in srgb, var(--panel) 80%, transparent);
+            color: var(--text);
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .icon-btn:hover {
+            border-color: var(--a);
+            color: var(--a)
+        }
+
+        .input {
+            font: inherit;
+            padding: 9px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--panel2);
+            color: var(--text);
+            min-width: 0
+        }
+
+        .input:focus {
+            outline: 2px solid color-mix(in srgb, var(--a) 60%, transparent);
+            border-color: var(--a)
+        }
+
+        .input.big {
+            font-size: 16px;
+            padding: 12px 14px;
+            flex: 1;
+            font-family: var(--mono)
+        }
+
+        .bad {
+            color: var(--red)
+        }
+
+        .spin svg {
+            animation: rot .8s linear infinite
+        }
+
+        @keyframes rot {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .card {
+            position: relative;
+            background: color-mix(in srgb, var(--panel) 72%, transparent);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            padding: 18px;
+            box-shadow: var(--shadow);
+            transition: border-color .25s
+        }
+
+        .card:hover {
+            border-color: color-mix(in srgb, var(--a) 45%, var(--line))
+        }
+
+        .card::before,
+        .item::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .25s;
+            background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--a) 15%, transparent), transparent 70%)
+        }
+
+        .card:hover::before,
+        .item:hover::before {
+            opacity: 1
+        }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px
+        }
+
+        .kpi {
+            display: flex;
+            gap: 14px;
+            align-items: center
+        }
+
+        .kpi-ic {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: var(--grad);
+            color: #04121a;
+            box-shadow: 0 0 22px color-mix(in srgb, var(--a) 40%, transparent)
+        }
+
+        [data-theme=light] .kpi-ic {
+            color: #fff
+        }
+
+        .kpi-v {
+            font-family: var(--mono);
+            font-size: 25px;
+            font-weight: 700;
+            line-height: 1.25;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent
+        }
+
+        .cols {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 14px
+        }
+
+        .two {
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr))
+        }
+
+        .empty {
+            display: grid;
+            place-items: center;
+            gap: 10px;
+            padding: 28px;
+            color: var(--muted);
+            text-align: center
+        }
+
+        .empty.wide {
+            grid-column: 1/-1
+        }
+
+        .tag {
+            font-family: var(--mono);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 99px;
+            background: var(--grad);
+            color: #04121a;
+            text-transform: uppercase;
+            letter-spacing: .08em
+        }
+
+        [data-theme=light] .tag {
+            color: #fff
+        }
+
+        .auth {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            min-height: 100vh
+        }
+
+        .auth-left {
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 28px;
+            border-right: 1px solid var(--line);
+            background: linear-gradient(160deg, color-mix(in srgb, var(--a) 14%, transparent), color-mix(in srgb, var(--b) 14%, transparent))
+        }
+
+        .auth-right {
+            display: grid;
+            place-items: center;
+            padding: 32px
+        }
+
+        .auth-card {
+            width: min(430px, 100%)
+        }
+
+        .seg-ctl {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--panel2);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 16px
+        }
+
+        .seg-ctl button {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-weight: 600;
+            padding: 8px;
+            border-radius: 9px;
+            cursor: pointer
+        }
+
+        .seg-ctl button.on {
+            background: var(--grad);
+            color: #04121a
+        }
+
+        [data-theme=light] .seg-ctl button.on {
+            color: #fff
+        }
+
+        .form {
+            display: grid;
+            gap: 12px
+        }
+
+        .feat {
+            display: grid;
+            gap: 12px
+        }
+
+        .feat div {
+            display: flex;
+            gap: 12px;
+            align-items: center
+        }
+
+        .feat span {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            color: var(--a)
+        }
+
+        @media(max-width:900px) {
+            .auth {
+                grid-template-columns: 1fr
+            }
+
+            .auth-left {
+                padding: 28px
+            }
+        }
+
+        .shell {
+            display: grid;
+            grid-template-columns: 252px 1fr;
+            min-height: 100vh
+        }
+
+        .side {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 20px 14px;
+            border-right: 1px solid var(--line);
+            background: color-mix(in srgb, var(--panel) 75%, transparent);
+            backdrop-filter: blur(16px)
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: -.02em;
+            padding: 0 8px
+        }
+
+        .logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: var(--grad);
+            display: grid;
+            place-items: center;
+            color: #04121a;
+            box-shadow: 0 0 26px color-mix(in srgb, var(--a) 55%, transparent)
+        }
+
+        [data-theme=light] .logo {
+            color: #fff
+        }
+
+        nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            width: 100%;
+            position: relative;
+            transition: background .2s, color .2s, transform .2s
+        }
+
+        .nav-item:hover {
+            background: var(--panel2);
+            color: var(--text);
+            transform: translateX(3px)
+        }
+
+        .nav-item.on {
+            background: color-mix(in srgb, var(--a) 14%, transparent);
+            color: var(--a);
+            font-weight: 600
+        }
+
+        .nav-item.on::before {
+            content: "";
+            position: absolute;
+            left: -14px;
+            top: 9px;
+            bottom: 9px;
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+            background: var(--grad);
+            box-shadow: 0 0 12px var(--a)
+        }
+
+        .count {
+            margin-left: auto;
+            font-family: var(--mono);
+            font-size: 11px;
+            background: color-mix(in srgb, currentColor 18%, transparent);
+            padding: 1px 8px;
+            border-radius: 99px
+        }
+
+        .side-foot {
+            margin-top: auto;
+            display: grid;
+            gap: 10px
+        }
+
+        .live {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 12px;
+            font-family: var(--mono)
+        }
+
+        .ldot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--muted)
+        }
+
+        .ldot.on {
+            background: var(--ok);
+            animation: ping 2s infinite
+        }
+
+        .ldot.off {
+            background: var(--red)
+        }
+
+        @keyframes ping {
+            0% {
+                box-shadow: 0 0 0 0 var(--ok)
+            }
+
+            70%,
+            100% {
+                box-shadow: 0 0 0 8px transparent
+            }
+        }
+
+        .sidebox {
+            padding: 12px;
+            border-radius: 14px;
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            display: grid
+        }
+
+        .sidebox b {
+            font-family: var(--mono);
+            font-size: 20px
+        }
+
+        .content {
+            min-width: 0
+        }
+
+        .top {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 28px;
+            border-bottom: 1px solid var(--line);
+            background: color-mix(in srgb, var(--bg) 72%, transparent);
+            backdrop-filter: blur(16px)
+        }
+
+        .top h1 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: -.02em;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent
+        }
+
+        .top .grow {
+            flex: 1;
+            min-width: 0
+        }
+
+        .search {
+            position: relative
+        }
+
+        .search svg {
+            position: absolute;
+            left: 10px;
+            top: 9px;
+            color: var(--muted)
+        }
+
+        .search input {
+            padding-left: 34px;
+            width: 220px
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--grad);
+            color: #04121a;
+            border: 0;
+            font-family: var(--mono);
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        [data-theme=light] .avatar {
+            color: #fff
+        }
+
+        main {
+            padding: 24px 28px 48px;
+            max-width: 1200px
+        }
+
+        @media(max-width:900px) {
+            .shell {
+                grid-template-columns: 1fr
+            }
+
+            .side {
+                position: static;
+                height: auto;
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: center;
+                padding: 10px
+            }
+
+            .side nav {
+                flex-direction: row
+            }
+
+            .side-foot,
+            .brand span {
+                display: none
+            }
+
+            .nav-item span.lbl {
+                display: none
+            }
+
+            .nav-item.on::before {
+                display: none
+            }
+
+            .top {
+                padding: 12px 16px
+            }
+
+            .search input {
+                width: 130px
+            }
+
+            main {
+                padding: 16px
+            }
+        }
+
+        .banner {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            background: linear-gradient(120deg, color-mix(in srgb, var(--a) 18%, var(--panel)), color-mix(in srgb, var(--b) 18%, var(--panel)))
+        }
+
+        .bn-main {
+            flex: 1;
+            min-width: 260px
+        }
+
+        .fade {
+            display: grid
+        }
+
+        .slide {
+            grid-area: 1/1;
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            opacity: 0;
+            transform: translateX(22px);
+            transition: opacity .6s, transform .6s;
+            pointer-events: none
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: none;
+            pointer-events: auto
+        }
+
+        .sl-ic {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            color: var(--a);
+            flex: none
+        }
+
+        .slide p {
+            margin: 0
+        }
+
+        .dots {
+            display: flex;
+            gap: 7px;
+            margin-top: 12px
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            padding: 0;
+            border-radius: 50%;
+            border: 0;
+            background: var(--line);
+            cursor: pointer;
+            transition: .3s
+        }
+
+        .dot.on {
+            width: 24px;
+            border-radius: 8px;
+            background: var(--grad)
+        }
+
+        .car-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px
+        }
+
+        .arrows {
+            display: flex;
+            gap: 8px
+        }
+
+        .track {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding: 4px 2px 14px;
+            scrollbar-width: thin
+        }
+
+        .item {
+            position: relative;
+            flex: 0 0 min(290px, 86%);
+            scroll-snap-align: start;
+            background: color-mix(in srgb, var(--panel2) 80%, transparent);
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            padding: 16px;
+            display: grid;
+            gap: 10px;
+            align-content: start;
+            transition: transform .2s, border-color .2s, box-shadow .2s;
+            cursor: pointer
+        }
+
+        .item:hover {
+            transform: translateY(-3px);
+            border-color: var(--a);
+            box-shadow: 0 16px 36px color-mix(in srgb, var(--a) 20%, transparent)
+        }
+
+        .item.sel {
+            border-color: var(--a);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--a) 40%, transparent), 0 0 30px color-mix(in srgb, var(--a) 18%, transparent)
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px
+        }
+
+        .grid .item {
+            flex: initial
+        }
+
+        .price {
+            font-family: var(--mono);
+            font-size: 27px;
+            font-weight: 700
+        }
+
+        .price small {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 400
+        }
+
+        .kv {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            color: var(--muted)
+        }
+
+        .kv b {
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 13px;
+            font-weight: 600
+        }
+
+        .specs {
+            display: grid;
+            gap: 4px
+        }
+
+        .sname {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .flag {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: var(--grad);
+            color: #04121a;
+            font-family: var(--mono);
+            font-weight: 700
+        }
+
+        [data-theme=light] .flag {
+            color: #fff
+        }
+
+        .mini {
+            display: grid;
+            gap: 2px
+        }
+
+        .badge {
+            padding: 2px 10px;
+            border-radius: 99px;
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            border: 1px solid transparent
+        }
+
+        .badge.running {
+            background: color-mix(in srgb, var(--ok) 15%, transparent);
+            color: var(--ok);
+            border-color: color-mix(in srgb, var(--ok) 35%, transparent)
+        }
+
+        .badge.stopped {
+            background: color-mix(in srgb, var(--muted) 16%, transparent);
+            color: var(--muted)
+        }
+
+        .badge.provisioning,
+        .badge.booting,
+        .badge.stopping {
+            background: color-mix(in srgb, var(--warn) 16%, transparent);
+            color: var(--warn);
+            animation: pulse 1.2s infinite
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: .5
+            }
+        }
+
+        .dot-s {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--muted)
+        }
+
+        .dot-s.running {
+            background: var(--ok);
+            box-shadow: 0 0 10px var(--ok)
+        }
+
+        .dot-s.provisioning,
+        .dot-s.booting,
+        .dot-s.stopping {
+            background: var(--warn)
+        }
+
+        .bar-row {
+            display: grid;
+            grid-template-columns: 90px 1fr auto;
+            gap: 10px;
+            align-items: center;
+            margin: 9px 0
+        }
+
+        .bar-label {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-family: var(--mono);
+            font-size: 12px
+        }
+
+        .bar {
+            height: 8px;
+            border-radius: 9px;
+            background: var(--panel2);
+            overflow: hidden
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            border-radius: 9px;
+            background: var(--grad);
+            box-shadow: 0 0 12px color-mix(in srgb, var(--a) 50%, transparent);
+            transition: width .6s
+        }
+
+        .bar-val {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .donut-wrap {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap
+        }
+
+        .donut {
+            width: 150px;
+            height: 150px
+        }
+
+        .ring-bg {
+            stroke: var(--panel2)
+        }
+
+        .seg {
+            transition: stroke-dasharray .6s
+        }
+
+        .seg.running,
+        .sw.running {
+            stroke: var(--ok);
+            background: var(--ok)
+        }
+
+        .seg.stopped,
+        .sw.stopped {
+            stroke: var(--muted);
+            background: var(--muted)
+        }
+
+        .seg.provisioning,
+        .seg.booting,
+        .seg.stopping,
+        .sw.provisioning,
+        .sw.booting,
+        .sw.stopping {
+            stroke: var(--warn);
+            background: var(--warn)
+        }
+
+        .dn {
+            font-family: var(--mono);
+            font-size: 20px;
+            font-weight: 700;
+            fill: var(--text)
+        }
+
+        .dl {
+            font-size: 7px;
+            fill: var(--muted)
+        }
+
+        .lg {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0
+        }
+
+        .lg b {
+            margin-left: auto;
+            padding-left: 14px;
+            font-family: var(--mono)
+        }
+
+        .sw {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px
+        }
+
+        .table-wrap {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 11px 10px;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap
+        }
+
+        td {
+            font-family: var(--mono);
+            font-size: 13px
+        }
+
+        th {
+            color: var(--muted);
+            font-family: var(--mono);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .12em
+        }
+
+        tbody tr:hover {
+            background: color-mix(in srgb, var(--a) 6%, transparent)
+        }
+
+        tfoot td {
+            font-weight: 700;
+            border-bottom: 0;
+            color: var(--a)
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 14px
+        }
+
+        .create {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 18px;
+            align-items: start
+        }
+
+        @media(max-width:900px) {
+            .create {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .stepper {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-weight: 600
+        }
+
+        .step span {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            font-family: var(--mono);
+            font-size: 12px
+        }
+
+        .step.on {
+            color: var(--text)
+        }
+
+        .step.on span {
+            background: var(--grad);
+            color: #04121a;
+            border-color: transparent;
+            box-shadow: 0 0 16px color-mix(in srgb, var(--a) 50%, transparent)
+        }
+
+        .step.done span {
+            background: var(--ok);
+            color: #04121a;
+            border-color: transparent
+        }
+
+        .summary {
+            position: sticky;
+            top: 90px;
+            display: grid;
+            gap: 8px
+        }
+
+        .summary hr {
+            border: 0;
+            border-top: 1px dashed var(--line);
+            width: 100%
+        }
+
+        .total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .total b {
+            font-family: var(--mono);
+            font-size: 22px;
+            color: var(--a)
+        }
+
+        .drawer {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            pointer-events: none
+        }
+
+        .scrim {
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 6, 18, .6);
+            backdrop-filter: blur(3px);
+            opacity: 0;
+            transition: .25s
+        }
+
+        .panel {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: min(470px, 100%);
+            background: var(--panel);
+            border-left: 1px solid var(--line);
+            padding: 22px;
+            overflow: auto;
+            transform: translateX(100%);
+            transition: transform .3s cubic-bezier(.2, .8, .2, 1)
+        }
+
+        .drawer.open {
+            pointer-events: auto
+        }
+
+        .drawer.open .scrim {
+            opacity: 1
+        }
+
+        .drawer.open .panel {
+            transform: none
+        }
+
+        .dhead {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px
+        }
+
+        .dhead h2 {
+            font-size: 20px;
+            margin: 0;
+            font-family: var(--mono)
+        }
+
+        .dsec {
+            margin-top: 22px
+        }
+
+        .dgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 14px 0
+        }
+
+        .dstat {
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 10px
+        }
+
+        .dstat b {
+            font-family: var(--mono);
+            font-size: 14px
+        }
+
+        .timeline {
+            display: grid;
+            gap: 12px
+        }
+
+        .tl {
+            display: flex;
+            gap: 12px
+        }
+
+        .tl-dot {
+            width: 10px;
+            height: 10px;
+            margin-top: 6px;
+            border-radius: 50%;
+            background: var(--grad);
+            flex: none;
+            box-shadow: 0 0 10px var(--a)
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            display: grid;
+            place-items: center;
+            background: rgba(2, 6, 18, .7);
+            backdrop-filter: blur(4px);
+            padding: 16px
+        }
+
+        .dialog {
+            width: min(440px, 100%);
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 24px;
+            display: grid;
+            gap: 14px;
+            box-shadow: var(--shadow)
+        }
+
+        .ok-ic {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            background: var(--grad);
+            color: #04121a
+        }
+
+        .keybox {
+            display: block;
+            padding: 12px;
+            border-radius: 12px;
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            word-break: break-all;
+            font-family: var(--mono);
+            font-size: 13px;
+            margin: 10px 0;
+            color: var(--a)
+        }
+
+        #toasts {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 90;
+            display: grid;
+            gap: 10px
+        }
+
+        .toast {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 14px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            animation: rise .3s both;
+            max-width: 360px
+        }
+
+        .toast.ok svg {
+            color: var(--ok)
+        }
+
+        .toast.err svg {
+            color: var(--red)
+        }
+
+        .toast.out {
+            opacity: 0;
+            transform: translateX(20px);
+            transition: .3s
+        }
+
+        .snip {
+            margin-bottom: 14px
+        }
+
+        pre {
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            padding: 12px;
+            border-radius: 12px;
+            overflow: auto;
+            font-family: var(--mono);
+            font-size: 12px;
+            margin: 8px 0 0
+        }
+
+        .authmsg {
+            padding: 10px 12px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            background: color-mix(in srgb, var(--red) 15%, transparent);
+            color: var(--red)
+        }
+
+        ul.plain {
+            margin: 0;
+            padding-left: 18px;
+            color: var(--muted)
+        }
+
+        ul.plain li {
+            margin: 6px 0
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation: none !important;
+                transition: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===== LOGIN ===== -->
+    <div id="auth" class="auth">
+        <div class="auth-left">
+            <div class="brand">
+                <div class="logo" data-i="cloud" data-s="20"></div><span style="font-size:22px">MiniCloud</span>
+            </div>
+            <div class="card" style="background:var(--panel)">
+                <div id="heroWrap">
+                    <div class="fade" id="heroCar">
+                        <div class="slide">
+                            <div class="sl-ic" data-i="bolt" data-s="22"></div>
+                            <div>
+                                <h3>Launch servers in seconds</h3>
+                                <p class="muted">Pick a plan and a region. Your server provisions and starts
+                                    automatically.</p>
+                            </div>
+                        </div>
+                        <div class="slide">
+                            <div class="sl-ic" data-i="dollar" data-s="22"></div>
+                            <div>
+                                <h3>Hourly billing you can see</h3>
+                                <p class="muted">Live cost per server and a monthly estimate, updated as servers run.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="slide">
+                            <div class="sl-ic" data-i="shield" data-s="22"></div>
+                            <div>
+                                <h3>Secure by design</h3>
+                                <p class="muted">Hashed API keys, isolated accounts, strict validation and rate
+                                    limiting.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dots" id="heroDots"></div>
+                </div>
+            </div>
+            <div class="feat">
+                <div><span data-i="server" data-s="18"></span>Full server lifecycle: start, stop, resize, delete</div>
+                <div><span data-i="activity" data-s="18"></span>Audit timeline for every action</div>
+                <div><span data-i="download" data-s="18"></span>Usage reports as CSV</div>
+            </div>
+        </div>
+        <div class="auth-right">
+            <div class="card auth-card">
+                <div class="seg-ctl"><button id="tabNew" class="on">Create account</button><button id="tabOld">I have a
+                        key</button></div>
+                <div id="authMsg"></div>
+                <div id="formNew" class="form">
+                    <label class="muted">Account name</label>
+                    <input id="newName" class="input" value="my-account">
+                    <button id="createKeyBtn" class="btn">Create account</button>
+                    <p class="muted small" style="margin:0">Your account is an API key. It is shown once, so save it.
+                    </p>
+                </div>
+                <div id="formOld" class="form hidden">
+                    <label class="muted">API key</label>
+                    <input id="existingKey" class="input" placeholder="mlk_...">
+                    <button id="loginBtn" class="btn">Log in</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== APP ===== -->
+    <div id="app" class="shell hidden">
+        <aside class="side">
+            <div class="brand">
+                <div class="logo" data-i="cloud" data-s="20"></div><span>MiniCloud</span>
+            </div>
+            <nav id="nav"></nav>
+            <div class="side-foot">
+                <div class="sidebox"><span class="muted small">Monthly estimate</span><b id="sideMonthly">$0.00</b>
+                </div>
+                <div class="live"><span id="liveDot" class="ldot"></span><span id="liveText">Connecting...</span></div>
+            </div>
+        </aside>
+        <div class="content">
+            <header class="top">
+                <div class="grow">
+                    <h1 id="pageTitle">Overview</h1>
+                    <div class="muted small" id="pageSub"></div>
+                </div>
+                <div class="search"><span data-i="search" data-s="16"></span><input id="gSearch" class="input"
+                        placeholder="Search servers  ( / )"></div>
+                <button id="refreshBtn" class="icon-btn" aria-label="Refresh"></button>
+                <button id="themeBtn" class="icon-btn" aria-label="Toggle theme"></button>
+                <button id="avatarBtn" class="avatar" aria-label="Account">ME</button>
+            </header>
+            <main id="view"></main>
+        </div>
+    </div>
+
+    <div id="drawer" class="drawer">
+        <div class="scrim" id="scrim"></div>
+        <aside class="panel" id="drawerBody"></aside>
+    </div>
+    <div id="toasts"></div>
+
+    <script>
+        /* ================= helpers ================= */
+        const $ = (id) => document.getElementById(id);
+        const set = (id, t) => { const n = $(id); if (n) n.textContent = t; };
+        const NS = "http://www.w3.org/2000/svg";
+
+        function add(e, kids) { for (const c of kids.flat()) { if (c === null || c === undefined || c === false) continue; e.append(c instanceof Node ? c : String(c)); } }
+        function el(tag, props = {}, ...kids) {
+            const e = document.createElement(tag);
+            for (const [k, v] of Object.entries(props)) {
+                if (v === null || v === undefined || v === false) continue;
+                if (k === "class") e.className = v;
+                else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+                else if (k === "disabled") e.disabled = true;
+                else e.setAttribute(k, v === true ? "" : v);
+            }
+            add(e, kids); return e;
+        }
+        function svg(tag, attrs = {}, ...kids) {
+            const e = document.createElementNS(NS, tag);
+            for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+            add(e, kids); return e;
+        }
+        const ICONS = {
+            grid: "M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z",
+            server: "M2 4h20v6H2z M2 14h20v6H2z M6 7h.01 M6 17h.01",
+            plus: "M12 5v14 M5 12h14", card: "M2 5h20v14H2z M2 10h20",
+            clock: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M12 6v6l4 2",
+            user: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
+            refresh: "M23 4v6h-6 M1 20v-6h6 M3.5 9a9 9 0 0 1 14.9-3.4L23 10 M1 14l4.6 4.4A9 9 0 0 0 20.5 15",
+            sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z M12 1v2 M12 21v2 M4.2 4.2l1.4 1.4 M18.4 18.4l1.4 1.4 M1 12h2 M21 12h2 M4.2 19.8l1.4-1.4 M18.4 5.6l1.4-1.4",
+            moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
+            play: "M5 3l14 9-14 9z", stop: "M6 6h12v12H6z",
+            trash: "M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6",
+            copy: "M9 9h11v11H9z M5 15H4V4h11v1", download: "M21 15v4H3v-4 M7 10l5 5 5-5 M12 15V3",
+            dollar: "M12 1v22 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+            activity: "M22 12h-4l-3 9L9 3l-3 9H2", search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.3-4.3",
+            x: "M18 6L6 18 M6 6l12 12", check: "M20 6L9 17l-5-5", logout: "M9 21H5V3h4 M16 17l5-5-5-5 M21 12H9",
+            eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+            bolt: "M13 2L3 14h9l-1 8 10-12h-9z", shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
+            chevL: "M15 18l-6-6 6-6", chevR: "M9 18l6-6-6-6", cloud: "M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z",
+        };
+        function icon(name, size = 18) {
+            return svg("svg", {
+                viewBox: "0 0 24 24", width: size, height: size, fill: "none", stroke: "currentColor", "stroke-width": 2,
+                "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true"
+            }, svg("path", { d: ICONS[name] }));
+        }
+        const money = (n, d = 4) => "$" + Number(n).toFixed(d);
+        const parse = (s) => new Date(/Z|[+-]\d\d:\d\d$/.test(s) ? s : s + "Z");
+        function ago(s) {
+            const d = (Date.now() - parse(s)) / 1000;
+            if (d < 45) return "just now"; if (d < 3600) return Math.round(d / 60) + " min ago";
+            if (d < 86400) return Math.round(d / 3600) + " h ago"; return Math.round(d / 86400) + " d ago";
+        }
+        const LABEL = {
+            create: "Server created", start: "Start requested", stop: "Stop requested", update: "Settings updated",
+            "status:running": "Now running", "status:stopped": "Now stopped"
+        };
+        const label = (a) => LABEL[a] || a;
+        const badge = (s) => el("span", { class: "badge " + s }, s);
+        const kv = (k, v) => el("div", { class: "kv" }, k, el("b", {}, v));
+        const empty = (t, ...x) => el("div", { class: "empty" }, icon("cloud", 28), el("div", {}, t), ...x);
+
+        function toast(msg, kind = "ok") {
+            const t = el("div", { class: "toast " + kind }, icon(kind === "ok" ? "check" : "x", 16), el("span", {}, msg));
+            $("toasts").append(t);
+            setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 300); }, 3800);
+        }
+        async function copy(t) {
+            try { await navigator.clipboard.writeText(t); toast("Copied to clipboard"); }
+            catch { toast("Copy failed. Select the text and copy it manually.", "err"); }
+        }
+        function confirmBox(title, text, okLabel) {
+            return new Promise((res) => {
+                const done = (v) => { m.remove(); res(v); };
+                const m = el("div", { class: "modal" }, el("div", { class: "dialog" },
+                    el("h3", {}, title), el("p", { class: "muted", style: "margin:0" }, text),
+                    el("div", { class: "row end" }, el("button", { class: "btn ghost", onclick: () => done(false) }, "Cancel"),
+                        el("button", { class: "btn danger", onclick: () => done(true) }, okLabel))));
+                document.body.append(m);
+            });
+        }
+        function keyModal(k) {
+            return new Promise((res) => {
+                const m = el("div", { class: "modal" }, el("div", { class: "dialog" },
+                    el("div", { class: "ok-ic" }, icon("shield", 26)), el("h3", {}, "Save your API key"),
+                    el("p", { class: "muted", style: "margin:0" }, "This key is your password. It is shown once and stored hashed, so it cannot be recovered."),
+                    el("code", { class: "keybox" }, k),
+                    el("div", { class: "row end" }, el("button", { class: "btn ghost", onclick: () => copy(k) }, icon("copy", 15), "Copy"),
+                        el("button", { class: "btn", onclick: () => { m.remove(); res(); } }, "I saved it, continue"))));
+                document.body.append(m);
+            });
+        }
+
+        /* ================= state + data ================= */
+        const S = {
+            key: localStorage.getItem("mc_key") || "", instances: [], usage: {}, bill: { instances: [], total_cost: 0, monthly_estimate: 0 },
+            view: "overview", cleanups: [], filters: { q: "", status: "all", region: "all" }, drawer: null, dStatus: null,
+            wiz: { step: 1, plan: "nano-1gb", region: "ap-south", name: "" }, timer: null, live: false, updated: new Date()
+        };
+
+        const PLANS = [
+            { id: "nano-1gb", label: "Nano", ram: "1 GB", cpu: "1 vCPU", disk: "25 GB SSD", rate: 0.0075, use: "Testing and small apps" },
+            { id: "standard-2gb", label: "Standard", ram: "2 GB", cpu: "1 vCPU", disk: "50 GB SSD", rate: 0.018, use: "Websites and APIs", pop: true },
+            { id: "standard-4gb", label: "Performance", ram: "4 GB", cpu: "2 vCPU", disk: "80 GB SSD", rate: 0.036, use: "Databases and busy apps" },
+        ];
+        const REGIONS = [{ id: "ap-south", label: "Asia Pacific South", flag: "AP" }, { id: "us-east", label: "US East", flag: "US" }, { id: "eu-west", label: "Europe West", flag: "EU" }];
+        const planOf = (id) => PLANS.find((p) => p.id === id) || PLANS[0];
+        const byId = (id) => S.instances.find((i) => i.id === id);
+        const BUSY = ["provisioning", "booting", "stopping"];
+
+        async function api(path, opts = {}) {
+            const res = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", "X-API-Key": S.key, ...(opts.headers || {}) } });
+            if (res.status === 204) return null;
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) { const e = new Error(data.detail || res.statusText); e.status = res.status; throw e; }
+            return data;
+        }
+
+        async function refresh(manual) {
+            if (!S.key) return;
+            if (manual) $("refreshBtn").classList.add("spin");
+            try {
+                const [list, bill] = await Promise.all([api("/instances?page_size=100"), api("/billing/usage")]);
+                S.instances = list.data; S.bill = bill;
+                S.usage = Object.fromEntries(bill.instances.map((u) => [u.id, u]));
+                S.live = true; S.updated = new Date();
+                render();
+            } catch (e) {
+                if (e.status === 401) { logout(); showAuthMsg("Your key is not valid. Please log in again."); }
+                else { S.live = false; updateSide(); if (manual) toast(e.message, "err"); }
+            } finally { $("refreshBtn").classList.remove("spin"); }
+        }
+        function loop() {
+            clearTimeout(S.timer); if (!S.key) return;
+            const busy = S.instances.some((i) => BUSY.includes(i.status));
+            S.timer = setTimeout(async () => { if (!document.hidden) await refresh(); loop(); }, busy ? 4000 : 15000);
+        }
+
+        /* ================= carousels ================= */
+        function fade(root, dots, ms) {
+            const slides = [...root.querySelectorAll(".slide")]; let i = 0, t;
+            const go = (n) => { i = n; slides.forEach((s, k) => s.classList.toggle("active", k === i));[...dots.children].forEach((d, k) => d.classList.toggle("on", k === i)); };
+            const start = () => { clearInterval(t); t = setInterval(() => go((i + 1) % slides.length), ms); };
+            slides.forEach((_, n) => dots.append(el("button", { class: "dot", "aria-label": "Slide " + (n + 1), onclick: () => { go(n); start(); } })));
+            root.parentElement.onmouseenter = () => clearInterval(t); root.parentElement.onmouseleave = start;
+            go(0); start(); return () => clearInterval(t);
+        }
+        const scrollBtns = (getTrack) => el("div", { class: "arrows" },
+            el("button", { class: "icon-btn", "aria-label": "Previous", onclick: () => { const t = getTrack(); t.scrollBy({ left: -t.clientWidth * 0.8, behavior: "smooth" }); } }, icon("chevL")),
+            el("button", { class: "icon-btn", "aria-label": "Next", onclick: () => { const t = getTrack(); t.scrollBy({ left: t.clientWidth * 0.8, behavior: "smooth" }); } }, icon("chevR")));
+
+        /* ================= shared components ================= */
+        function actionButtons(i, manage = true) {
+            const st = (e) => e.stopPropagation();
+            return [
+                el("button", { class: "btn sm", disabled: i.status !== "stopped", onclick: (e) => { st(e); act(i.id, "start"); } }, icon("play", 14), "Start"),
+                el("button", { class: "btn sm ghost", disabled: i.status !== "running", onclick: (e) => { st(e); act(i.id, "stop"); } }, icon("stop", 14), "Stop"),
+                manage ? el("button", { class: "btn sm ghost", onclick: (e) => { st(e); openDrawer(i.id); } }, "Manage") : null,
+            ];
+        }
+        function serverCard(i) {
+            const u = S.usage[i.id] || { hours_running: 0, cost_so_far: 0 }, p = planOf(i.plan);
+            return el("div", { class: "item", onclick: () => openDrawer(i.id) },
+                el("div", { class: "between" }, el("div", { class: "sname" }, el("span", { class: "dot-s " + i.status }), el("b", {}, i.name)), badge(i.status)),
+                el("div", { class: "muted small" }, `${p.label} · ${p.ram} · ${i.region}`),
+                el("div", { class: "mini" }, kv("Hourly rate", money(p.rate)), kv("Running", Number(u.hours_running).toFixed(3) + " h"), kv("Cost", money(u.cost_so_far))),
+                el("div", { class: "row" }, actionButtons(i)));
+        }
+        function planCard(p, onpick, sel) {
+            return el("div", { class: "item" + (sel ? " sel" : ""), onclick: onpick },
+                el("div", { class: "between" }, el("b", {}, p.label), p.pop ? el("span", { class: "tag" }, "Popular") : null),
+                el("div", { class: "price" }, "$" + p.rate, el("small", {}, " /hr")),
+                el("div", { class: "muted small" }, "about $" + (p.rate * 730).toFixed(2) + " / month"),
+                el("div", { class: "specs" }, kv("Memory", p.ram), kv("CPU", p.cpu), kv("Storage", p.disk)),
+                el("div", { class: "muted small" }, "Best for: " + p.use));
+        }
+        function bars(box, rows, fmt) {
+            box.replaceChildren();
+            if (!rows.length) { box.append(empty("No data yet")); return; }
+            const max = Math.max(...rows.map((r) => r.value), 1e-9);
+            for (const r of rows) box.append(el("div", { class: "bar-row" }, el("div", { class: "bar-label", title: r.label }, r.label),
+                el("div", { class: "bar" }, el("i", { style: `width:${Math.max((r.value / max) * 100, 2)}%` })), el("div", { class: "bar-val" }, fmt(r.value))));
+        }
+        function donut(box, counts) {
+            box.replaceChildren();
+            const total = Object.values(counts).reduce((a, b) => a + b, 0);
+            if (!total) { box.append(empty("No servers yet")); return; }
+            const R = 40, C = 2 * Math.PI * R; let off = 0;
+            const s = svg("svg", { viewBox: "0 0 100 100", class: "donut" });
+            s.append(svg("circle", { cx: 50, cy: 50, r: R, fill: "none", "stroke-width": 12, class: "ring-bg" }));
+            const legend = el("div", { class: "legend" });
+            for (const [st, n] of Object.entries(counts)) {
+                if (!n) continue; const len = (n / total) * C;
+                s.append(svg("circle", {
+                    cx: 50, cy: 50, r: R, fill: "none", "stroke-width": 12, "stroke-dasharray": `${len} ${C - len}`,
+                    "stroke-dashoffset": -off, transform: "rotate(-90 50 50)", class: "seg " + st
+                }));
+                off += len; legend.append(el("div", { class: "lg" }, el("span", { class: "sw " + st }), st, el("b", {}, n)));
+            }
+            s.append(svg("text", { x: 50, y: 52, "text-anchor": "middle", class: "dn" }, total), svg("text", { x: 50, y: 62, "text-anchor": "middle", class: "dl" }, "servers"));
+            box.append(el("div", { class: "donut-wrap" }, s, legend));
+        }
+        const kpi = (id, lbl, ic) => el("div", { class: "card kpi" }, el("div", { class: "kpi-ic" }, icon(ic, 20)),
+            el("div", {}, el("div", { class: "muted" }, lbl), el("div", { class: "kpi-v", id }, "-"), el("div", { class: "muted small", id: id + "S" }, "")));
+
+        /* ================= views ================= */
+        const slide = (ic, t, x) => el("div", { class: "slide" }, el("div", { class: "sl-ic" }, icon(ic, 22)), el("div", {}, el("h3", {}, t), el("p", { class: "muted" }, x)));
+
+        function buildOverview() {
+            const car = el("div", { class: "fade" },
+                slide("bolt", "Launch in seconds", "Pick a plan and a region, and your server provisions automatically."),
+                slide("dollar", "Stop to save money", "Stopped servers are not billed. Stop what you are not using."),
+                slide("activity", "Everything is logged", "Open a server and check its activity timeline at any time."),
+                slide("shield", "Your key is your password", "Keep your API key private. It cannot be recovered if lost."));
+            const dots = el("div", { class: "dots" });
+            const banner = el("div", { class: "card banner" }, el("div", { class: "bn-main" }, car, dots),
+                el("button", { class: "btn", onclick: () => go("create") }, icon("plus", 16), "New server"));
+            S.cleanups.push(fade(car, dots, 5000));
+            return el("div", { class: "stack" }, banner,
+                el("div", { class: "kpis" }, kpi("kServers", "Servers", "server"), kpi("kRunning", "Running", "bolt"), kpi("kCost", "Cost so far", "dollar"), kpi("kMonthly", "Monthly estimate", "card")),
+                el("div", { class: "cols" },
+                    el("div", { class: "card" }, el("h2", {}, "Cost by server"), el("div", { id: "costBars" })),
+                    el("div", { class: "card" }, el("h2", {}, "Status"), el("div", { id: "statusDonut" })),
+                    el("div", { class: "card" }, el("h2", {}, "Servers by region"), el("div", { id: "regionBars" }))),
+                el("div", { class: "card" }, el("div", { class: "car-head" }, el("h2", { style: "margin:0" }, "Recent servers"), scrollBtns(() => $("recentTrack"))),
+                    el("div", { class: "track", id: "recentTrack" })));
+        }
+        function updateOverview() {
+            const L = S.instances, running = L.filter((i) => i.status === "running").length, busy = L.filter((i) => BUSY.includes(i.status)).length;
+            set("kServers", L.length); set("kServersS", `${L.filter((i) => i.status === "stopped").length} stopped`);
+            set("kRunning", running); set("kRunningS", busy ? `${busy} changing state` : "All settled");
+            set("kCost", money(S.bill.total_cost)); set("kCostS", "Billed while running");
+            set("kMonthly", money(S.bill.monthly_estimate, 2)); set("kMonthlyS", `If ${running} running stay on all month`);
+            bars($("costBars"), [...S.bill.instances].sort((a, b) => b.cost_so_far - a.cost_so_far).slice(0, 6).map((u) => ({ label: u.name, value: u.cost_so_far })), (v) => money(v));
+            const counts = { running: 0, stopped: 0, provisioning: 0, booting: 0, stopping: 0 }; L.forEach((i) => counts[i.status] = (counts[i.status] || 0) + 1);
+            donut($("statusDonut"), counts);
+            bars($("regionBars"), REGIONS.map((r) => ({ label: r.id, value: L.filter((i) => i.region === r.id).length })).filter((r) => r.value), (v) => v + (v === 1 ? " server" : " servers"));
+            const t = $("recentTrack"), keep = t.scrollLeft; t.replaceChildren();
+            if (!L.length) t.append(empty("No servers yet. Create your first one.", el("button", { class: "btn", onclick: () => go("create") }, icon("plus", 16), "New server")));
+            L.slice(0, 8).forEach((i) => t.append(serverCard(i))); t.scrollLeft = keep;
+        }
+
+        function filtered() {
+            const f = S.filters, q = f.q.toLowerCase();
+            return S.instances.filter((i) => (f.status === "all" || i.status === f.status) && (f.region === "all" || i.region === f.region) && (!q || i.name.includes(q) || i.id.startsWith(q)));
+        }
+        function buildServers() {
+            const f = S.filters;
+            const opts = (list, cur) => list.map((x) => el("option", { value: x, selected: x === cur }, x === "all" ? "All" : x));
+            return el("div", { class: "stack" }, el("div", { class: "card" },
+                el("div", { class: "toolbar" },
+                    el("input", { class: "input", placeholder: "Filter by name...", value: f.q, oninput: (e) => { f.q = e.target.value.toLowerCase(); updateServers(); } }),
+                    el("select", { class: "input", "aria-label": "Status", onchange: (e) => { f.status = e.target.value; updateServers(); } }, opts(["all", "running", "stopped", "provisioning", "booting", "stopping"], f.status)),
+                    el("select", { class: "input", "aria-label": "Region", onchange: (e) => { f.region = e.target.value; updateServers(); } }, opts(["all", ...REGIONS.map((r) => r.id)], f.region)),
+                    el("span", { class: "muted", id: "srvCount" }), el("span", { style: "flex:1" }),
+                    el("button", { class: "btn", onclick: () => go("create") }, icon("plus", 16), "New server")),
+                el("div", { class: "grid", id: "srvGrid" })));
+        }
+        function updateServers() {
+            const g = $("srvGrid"); if (!g) return;
+            const L = filtered(); g.replaceChildren();
+            set("srvCount", `${L.length} of ${S.instances.length}`);
+            if (!L.length) {
+                g.append(el("div", { class: "empty wide" }, icon("server", 30), el("div", {}, S.instances.length ? "No servers match your filters." : "You have no servers yet."),
+                    S.instances.length ? null : el("button", { class: "btn", onclick: () => go("create") }, icon("plus", 16), "Create your first server"))); return;
+            }
+            L.forEach((i) => g.append(serverCard(i)));
+        }
+
+        const okName = (n) => /^[a-z0-9-]{3,32}$/.test(n);
+        function buildCreate() { return el("div", { class: "create" }, el("div", { class: "card", id: "wizCard" }), el("div", { class: "card summary", id: "wizSum" })); }
+        function renderSum() {
+            const w = S.wiz, p = planOf(w.plan), r = REGIONS.find((x) => x.id === w.region), s = $("wizSum"); if (!s) return;
+            s.replaceChildren(el("h2", {}, "Order summary"), kv("Plan", p.label), kv("Specs", `${p.ram} · ${p.cpu}`), kv("Region", r.label), kv("Name", w.name || "-"), el("hr"),
+                kv("Hourly", money(p.rate)), kv("Daily", money(p.rate * 24, 3)),
+                el("div", { class: "total" }, el("span", {}, "Monthly estimate"), el("b", {}, money(p.rate * 730, 2))),
+                el("p", { class: "muted small", style: "margin:0" }, "Billed only while the server is running."));
+        }
+        function renderWiz() {
+            const w = S.wiz, card = $("wizCard"); if (!card) return;
+            const stepper = el("div", { class: "stepper" }, ["Plan", "Region", "Details"].map((s, n) =>
+                el("div", { class: "step" + (w.step === n + 1 ? " on" : "") + (w.step > n + 1 ? " done" : "") }, el("span", {}, w.step > n + 1 ? "\u2713" : String(n + 1)), s)));
+            let body;
+            if (w.step === 1) {
+                const t = el("div", { class: "track" });
+                PLANS.forEach((p) => t.append(planCard(p, () => { w.plan = p.id;[...t.children].forEach((x, k) => x.classList.toggle("sel", PLANS[k].id === w.plan)); renderSum(); }, p.id === w.plan)));
+                body = el("div", {}, el("div", { class: "car-head" }, el("h2", { style: "margin:0" }, "Choose a plan"), scrollBtns(() => t)), t);
+            } else if (w.step === 2) {
+                const g = el("div", { class: "grid" });
+                REGIONS.forEach((r) => g.append(el("div", { class: "item" + (r.id === w.region ? " sel" : ""), onclick: () => { w.region = r.id;[...g.children].forEach((x, k) => x.classList.toggle("sel", REGIONS[k].id === w.region)); renderSum(); } },
+                    el("div", { class: "flag" }, r.flag), el("b", {}, r.label), el("div", { class: "muted small" }, r.id))));
+                body = el("div", {}, el("h2", {}, "Choose a region"), g);
+            } else {
+                const hint = el("div", { class: "muted small" }, "3 to 32 characters: a-z, 0-9 and hyphens.");
+                const btn = el("button", { class: "btn", disabled: !okName(w.name), onclick: createServer }, icon("bolt", 16), "Create server");
+                const inp = el("input", {
+                    class: "input big", value: w.name, placeholder: "e.g. web-1", oninput: (e) => {
+                        w.name = e.target.value.trim().toLowerCase(); btn.disabled = !okName(w.name); hint.classList.toggle("bad", !!w.name && !okName(w.name)); renderSum();
+                    }
+                });
+                const suggest = el("button", {
+                    class: "btn ghost", onclick: () => {
+                        const n = ["web", "api", "db", "app", "cache"][Math.floor(Math.random() * 5)] + "-" + (100 + Math.floor(Math.random() * 900));
+                        w.name = n; inp.value = n; btn.disabled = false; hint.classList.remove("bad"); renderSum();
+                    }
+                }, "Suggest");
+                body = el("div", { class: "stack" }, el("h2", { style: "margin:0" }, "Name your server"), el("div", { class: "row" }, inp, suggest), hint, el("div", {}, btn));
+            }
+            const nav = el("div", { class: "between", style: "margin-top:18px" },
+                w.step > 1 ? el("button", { class: "btn ghost", onclick: () => { w.step--; renderWiz(); } }, "Back") : el("span"),
+                w.step < 3 ? el("button", { class: "btn", onclick: () => { w.step++; renderWiz(); } }, "Next") : null);
+            card.replaceChildren(stepper, body, nav); renderSum();
+        }
+
+        function buildBilling() {
+            const price = el("div", { class: "cols" }, PLANS.map((p) => el("div", { class: "item", style: "cursor:default" }, el("b", {}, p.label), el("div", { class: "price" }, "$" + p.rate, el("small", {}, " /hr")),
+                el("div", { class: "muted small" }, "about $" + (p.rate * 730).toFixed(2) + " / month"), el("div", { class: "muted small" }, `${p.ram} · ${p.cpu} · ${p.disk}`))));
+            return el("div", { class: "stack" },
+                el("div", { class: "kpis" }, kpi("bTotal", "Total cost so far", "dollar"), kpi("bMonthly", "Monthly estimate", "card"), kpi("bBurn", "Current hourly rate", "activity"), kpi("bHours", "Total running hours", "clock")),
+                el("div", { class: "card" }, el("div", { class: "between", style: "margin-bottom:10px" }, el("h2", { style: "margin:0" }, "Usage by server"),
+                    el("button", { class: "btn ghost sm", onclick: exportCsv }, icon("download", 15), "Export CSV")),
+                    el("div", { class: "table-wrap" }, el("table", {}, el("thead", {}, el("tr", {}, ["Server", "Plan", "Status", "Rate / hr", "Hours", "Cost"].map((h) => el("th", {}, h)))), el("tbody", { id: "billBody" }), el("tfoot", { id: "billFoot" })))),
+                el("div", { class: "card" }, el("h2", {}, "Pricing"), price));
+        }
+        function updateBilling() {
+            const rows = S.bill.instances, burn = rows.filter((u) => u.status !== "stopped").reduce((a, u) => a + u.hourly_rate, 0), hours = rows.reduce((a, u) => a + u.hours_running, 0);
+            set("bTotal", money(S.bill.total_cost)); set("bMonthly", money(S.bill.monthly_estimate, 2)); set("bBurn", money(burn) + "/h"); set("bHours", hours.toFixed(3) + " h");
+            const b = $("billBody"); b.replaceChildren();
+            if (!rows.length) b.append(el("tr", {}, el("td", { colspan: 6, class: "muted" }, "No servers yet.")));
+            rows.forEach((u) => b.append(el("tr", {}, el("td", {}, el("b", {}, u.name)), el("td", {}, u.plan), el("td", {}, badge(u.status)), el("td", {}, money(u.hourly_rate)), el("td", {}, u.hours_running.toFixed(4)), el("td", {}, money(u.cost_so_far)))));
+            $("billFoot").replaceChildren(el("tr", {}, el("td", { colspan: 5 }, "Total"), el("td", {}, money(S.bill.total_cost))));
+        }
+        function exportCsv() {
+            const safe = (c) => { c = String(c); return /^[=+\-@]/.test(c) ? "'" + c : c; };
+            const rows = [["name", "plan", "status", "hourly_rate", "hours_running", "cost_so_far"], ...S.bill.instances.map((u) => [u.name, u.plan, u.status, u.hourly_rate, u.hours_running, u.cost_so_far])];
+            const csv = rows.map((r) => r.map((c) => '"' + safe(c).replace(/"/g, '""') + '"').join(",")).join("\n");
+            const a = el("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: "minicloud-usage.csv" });
+            document.body.append(a); a.click(); a.remove(); toast("Usage report downloaded");
+        }
+
+        function buildActivity() {
+            return el("div", { class: "card" }, el("div", { class: "between", style: "margin-bottom:12px" }, el("h2", { style: "margin:0" }, "Recent activity"),
+                el("button", { class: "btn ghost sm", onclick: loadActivity }, icon("refresh", 15), "Reload")), el("div", { class: "timeline", id: "actList" }));
+        }
+        async function loadActivity() {
+            const box = $("actList"); if (!box) return;
+            const list = S.instances.slice(0, 8);
+            if (!list.length) { box.replaceChildren(empty("No activity yet")); return; }
+            box.replaceChildren(el("div", { class: "muted" }, "Loading..."));
+            try {
+                const all = await Promise.all(list.map((i) => api(`/instances/${i.id}/events`).then((ev) => ev.map((e) => ({ ...e, server: i.name, id: i.id })))));
+                const rows = all.flat().sort((a, b) => parse(b.timestamp) - parse(a.timestamp)).slice(0, 40);
+                box.replaceChildren(...rows.map((e) => el("div", { class: "tl", style: "cursor:pointer", onclick: () => openDrawer(e.id) }, el("span", { class: "tl-dot" }),
+                    el("div", {}, el("b", {}, e.server), " \u00b7 " + label(e.action), el("div", { class: "muted small" }, ago(e.timestamp) + " \u00b7 " + parse(e.timestamp).toLocaleString())))));
+                if (!rows.length) box.replaceChildren(empty("No activity yet"));
+            } catch (e) { box.replaceChildren(el("div", { class: "bad" }, e.message)); }
+        }
+
+        function snippet(title, text) {
+            return el("div", { class: "snip" }, el("div", { class: "between" }, el("b", {}, title),
+                el("button", { class: "icon-btn", "aria-label": "Copy", onclick: () => copy(text.replace("YOUR_API_KEY", S.key)) }, icon("copy", 15))), el("pre", {}, text));
+        }
+        function buildAccount() {
+            const O = location.origin, mask = (k) => k.slice(0, 8) + "\u2022".repeat(24); let vis = false;
+            const keyEl = el("code", { class: "keybox" }, mask(S.key));
+            return el("div", { class: "stack two", style: "display:grid" },
+                el("div", { class: "card" }, el("h2", {}, "API key"), el("p", { class: "muted", style: "margin:0" }, "Send it in the X-API-Key header of every request."), keyEl,
+                    el("div", { class: "row" },
+                        el("button", { class: "btn ghost sm", onclick: () => { vis = !vis; keyEl.textContent = vis ? S.key : mask(S.key); } }, icon("eye", 15), "Show / hide"),
+                        el("button", { class: "btn ghost sm", onclick: () => copy(S.key) }, icon("copy", 15), "Copy key"),
+                        el("button", { class: "btn danger sm", onclick: logout }, icon("logout", 15), "Log out")),
+                    el("div", { class: "dsec" }, el("h4", {}, "Good to know"), el("ul", { class: "plain" },
+                        el("li", {}, "The key is stored hashed on the server and in this browser only."),
+                        el("li", {}, "If you lose it, create a new account. It cannot be recovered."),
+                        el("li", {}, "The API allows 60 requests per minute per key."),
+                        el("li", {}, "Log out removes the key from this browser.")))),
+                el("div", { class: "card" }, el("h2", {}, "Quick start"),
+                    snippet("List servers", `curl ${O}/instances \\\n  -H "X-API-Key: YOUR_API_KEY"`),
+                    snippet("Create a server", `curl -X POST ${O}/instances \\\n  -H "X-API-Key: YOUR_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"name":"web-1","region":"ap-south","plan":"nano-1gb"}'`),
+                    snippet("Check usage", `curl ${O}/billing/usage \\\n  -H "X-API-Key: YOUR_API_KEY"`),
+                    el("a", { href: "/docs", style: "color:var(--a)" }, "Open the full API docs")));
+        }
+
+        const VIEWS = {
+            overview: { title: "Overview", sub: "Your infrastructure at a glance", build: buildOverview, update: updateOverview },
+            servers: { title: "Servers", sub: "Manage every virtual machine", build: buildServers, update: updateServers },
+            create: { title: "New server", sub: "Deploy a server in three steps", build: buildCreate, mount: () => renderWiz() },
+            billing: { title: "Billing", sub: "Usage and cost estimates", build: buildBilling, update: updateBilling },
+            activity: { title: "Activity", sub: "Recent events across your servers", build: buildActivity, mount: loadActivity },
+            account: { title: "Account", sub: "API access and preferences", build: buildAccount },
+        };
+        const NAV = [["overview", "Overview", "grid"], ["servers", "Servers", "server"], ["create", "New server", "plus"], ["billing", "Billing", "card"], ["activity", "Activity", "activity"], ["account", "Account", "user"]];
+
+        function go(v) {
+            S.cleanups.forEach((f) => f()); S.cleanups = []; S.view = v;
+            const V = VIEWS[v]; set("pageTitle", V.title); set("pageSub", V.sub);
+            const node = V.build(); node.classList.add("fadein"); $("view").replaceChildren(node);
+            V.mount && V.mount(); V.update && V.update();
+            document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+            window.scrollTo({ top: 0 });
+        }
+        function updateSide() {
+            set("navCount", S.instances.length); set("sideMonthly", money(S.bill.monthly_estimate, 2));
+            $("liveDot").className = "ldot " + (S.live ? "on" : "off");
+            set("liveText", S.live ? "Live \u00b7 " + S.updated.toLocaleTimeString() : "Offline");
+        }
+        function render() { const V = VIEWS[S.view]; V.update && V.update(); updateDrawer(); updateSide(); }
+
+        /* ================= server drawer ================= */
+        function openDrawer(id) {
+            const i = byId(id); if (!i) return; S.drawer = id; S.dStatus = i.status;
+            $("drawerBody").replaceChildren(
+                el("div", { class: "dhead" }, el("div", {}, el("h2", { id: "dName" }, i.name), el("div", { class: "muted small" }, "ID " + i.id)),
+                    el("button", { class: "icon-btn", "aria-label": "Close", onclick: closeDrawer }, icon("x"))),
+                el("div", { id: "dLive" }),
+                el("div", { class: "dsec" }, el("h4", {}, "Rename"), el("div", { class: "row" }, el("input", { class: "input", id: "dRename", value: i.name }), el("button", { class: "btn sm", onclick: rename }, "Save"))),
+                el("div", { class: "dsec" }, el("h4", {}, "Change plan"), el("div", { class: "row" },
+                    el("select", { class: "input", id: "dPlan" }, PLANS.map((p) => el("option", { value: p.id, selected: p.id === i.plan }, `${p.label} \u00b7 ${p.ram} \u00b7 $${p.rate}/hr`))),
+                    el("button", { class: "btn sm", onclick: resize }, "Apply")),
+                    el("p", { class: "muted small" }, "The new hourly rate applies to the server's whole running history.")),
+                el("div", { class: "dsec" }, el("h4", {}, "Activity"), el("div", { class: "timeline", id: "dEvents" })),
+                el("div", { class: "dsec" }, el("h4", {}, "Danger zone"), el("button", { class: "btn danger", onclick: () => removeServer(id) }, icon("trash", 16), "Delete server")));
+            $("drawer").classList.add("open"); updateDrawer(); loadEvents(id);
+        }
+        function closeDrawer() { S.drawer = null; $("drawer").classList.remove("open"); }
+        function updateDrawer() {
+            if (!S.drawer) return; const i = byId(S.drawer); if (!i) { closeDrawer(); return; }
+            const u = S.usage[i.id] || { hours_running: 0, cost_so_far: 0 }, p = planOf(i.plan), st = (l, v) => el("div", { class: "dstat" }, el("div", { class: "muted small" }, l), el("b", {}, v));
+            set("dName", i.name);
+            $("dLive").replaceChildren(el("div", { class: "between" }, badge(i.status), el("span", { class: "muted small" }, "Created " + ago(i.created_at))),
+                el("div", { class: "dgrid" }, st("Region", i.region), st("Plan", p.label), st("Memory", p.ram), st("CPU", p.cpu), st("Hours running", Number(u.hours_running).toFixed(4)), st("Cost so far", money(u.cost_so_far))),
+                el("div", { class: "row" }, actionButtons(i, false)));
+            if (S.dStatus !== i.status) { S.dStatus = i.status; loadEvents(i.id); }
+        }
+        async function loadEvents(id) {
+            try {
+                const ev = await api(`/instances/${id}/events`); if (S.drawer !== id) return;
+                const box = $("dEvents"); box.replaceChildren();
+                if (!ev.length) { box.append(empty("No events")); return; }
+                [...ev].reverse().forEach((e) => box.append(el("div", { class: "tl" }, el("span", { class: "tl-dot" }), el("div", {}, el("b", {}, label(e.action)), el("div", { class: "muted small" }, parse(e.timestamp).toLocaleString())))));
+            } catch (e) { /* the drawer still works without the timeline */ }
+        }
+
+        /* ================= actions ================= */
+        async function act(id, action) {
+            try { await api(`/instances/${id}/${action}`, { method: "POST" }); toast(action === "start" ? "Server is starting..." : "Server is stopping..."); await refresh(); loop(); }
+            catch (e) { toast(e.message, "err"); }
+        }
+        async function removeServer(id) {
+            const i = byId(id); if (!i) return;
+            if (!(await confirmBox("Delete " + i.name + "?", "This permanently removes the server and its history. This cannot be undone.", "Delete server"))) return;
+            try { await api("/instances/" + id, { method: "DELETE" }); closeDrawer(); toast("Server deleted"); await refresh(); }
+            catch (e) { toast(e.message, "err"); }
+        }
+        async function rename() {
+            const id = S.drawer, name = $("dRename").value.trim();
+            try { await api("/instances/" + id, { method: "PATCH", body: JSON.stringify({ name }) }); toast("Server renamed"); await refresh(); loadEvents(id); }
+            catch (e) { toast(e.message, "err"); }
+        }
+        async function resize() {
+            const id = S.drawer, plan = $("dPlan").value;
+            try { await api("/instances/" + id, { method: "PATCH", body: JSON.stringify({ plan }) }); toast("Plan updated"); await refresh(); loadEvents(id); }
+            catch (e) { toast(e.message, "err"); }
+        }
+        async function createServer() {
+            const w = S.wiz;
+            try {
+                const d = await api("/instances", { method: "POST", body: JSON.stringify({ name: w.name, region: w.region, plan: w.plan }) });
+                toast(`Server "${d.name}" created`); w.step = 1; w.name = ""; await refresh(); loop(); go("servers");
+            } catch (e) { toast(e.message, "err"); }
+        }
+
+        /* ================= auth ================= */
+        function showAuthMsg(t) { $("authMsg").replaceChildren(t ? el("div", { class: "authmsg" }, t) : ""); }
+        async function enter(k) {
+            S.key = k; localStorage.setItem("mc_key", k); showAuthMsg("");
+            $("auth").classList.add("hidden"); $("app").classList.remove("hidden");
+            $("avatarBtn").textContent = k.slice(4, 6).toUpperCase();
+            await refresh(); if (!S.key) return; go("overview"); loop();
+        }
+        function logout() {
+            S.key = ""; localStorage.removeItem("mc_key"); clearTimeout(S.timer); S.cleanups.forEach((f) => f()); S.cleanups = [];
+            closeDrawer(); S.instances = []; S.live = false;
+            $("app").classList.add("hidden"); $("auth").classList.remove("hidden");
+        }
+        async function signup() {
+            try {
+                const d = await api("/keys", { method: "POST", body: JSON.stringify({ name: $("newName").value.trim() || "my-account" }), headers: { "X-API-Key": "" } });
+                await keyModal(d.api_key); await enter(d.api_key);
+            } catch (e) { showAuthMsg(e.message); }
+        }
+        async function login() {
+            const k = $("existingKey").value.trim(); if (!k) return; S.key = k;
+            try { await api("/instances"); await enter(k); } catch (e) { S.key = ""; showAuthMsg(e.message); }
+        }
+
+        /* ================= boot ================= */
+        function setTheme(t) { document.documentElement.dataset.theme = t; localStorage.setItem("mc_theme", t); $("themeBtn").replaceChildren(icon(t === "dark" ? "sun" : "moon")); }
+        document.querySelectorAll("[data-i]").forEach((n) => n.append(icon(n.dataset.i, Number(n.dataset.s || 18))));
+        $("refreshBtn").append(icon("refresh"));
+        setTheme(localStorage.getItem("mc_theme") || "dark");
+        $("themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+        $("avatarBtn").onclick = () => go("account");
+        $("refreshBtn").onclick = () => refresh(true);
+        $("scrim").onclick = closeDrawer;
+        $("createKeyBtn").onclick = signup; $("loginBtn").onclick = login;
+        $("newName").addEventListener("keydown", (e) => e.key === "Enter" && signup());
+        $("existingKey").addEventListener("keydown", (e) => e.key === "Enter" && login());
+        $("tabNew").onclick = () => { $("tabNew").classList.add("on"); $("tabOld").classList.remove("on"); $("formNew").classList.remove("hidden"); $("formOld").classList.add("hidden"); showAuthMsg(""); };
+        $("tabOld").onclick = () => { $("tabOld").classList.add("on"); $("tabNew").classList.remove("on"); $("formOld").classList.remove("hidden"); $("formNew").classList.add("hidden"); showAuthMsg(""); };
+        $("gSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { S.filters.q = e.target.value.trim().toLowerCase(); e.target.value = ""; go("servers"); } });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeDrawer();
+            if (e.key === "/" && S.key && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $("gSearch").focus(); }
+        });
+        document.addEventListener("visibilitychange", () => { if (!document.hidden && S.key) refresh(); });
+
+        NAV.forEach(([v, name, ic]) => $("nav").append(el("button", { class: "nav-item", "data-v": v, onclick: () => go(v) }, icon(ic, 18), el("span", { class: "lbl" }, name),
+            v === "servers" ? el("span", { class: "count", id: "navCount" }, "0") : null)));
+        fade($("heroCar"), $("heroDots"), 4500);
+        if (S.key) enter(S.key);
+
+        /* ===== cursor spotlight on cards ===== */
+        document.addEventListener("pointermove", (e) => {
+            const c = e.target.closest && e.target.closest(".card, .item");
+            if (!c) return;
+            const r = c.getBoundingClientRect();
+            c.style.setProperty("--mx", e.clientX - r.left + "px");
+            c.style.setProperty("--my", e.clientY - r.top + "px");
+        });
+    </script>
+</body>
+
+</html>
